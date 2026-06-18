@@ -1,0 +1,168 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User account and role definition.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "The unique user UID from Firebase Auth." },
+        "name": { "type": "string", "description": "Display name of the user." },
+        "email": { "type": "string", "description": "Email address of the user." },
+        "role": { "type": "string", "enum": ["admin", "staff"], "description": "System role restricting dashboard operations." },
+        "created_at": { "type": "string", "format": "date-time", "description": "Timestamp of user document creation." }
+      },
+      "required": ["id", "name", "email", "role", "created_at"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "An inventory item in Spica Lighting's stock.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the product." },
+        "product_name": { "type": "string", "description": "Name of the fixture or lamp." },
+        "sku": { "type": "string", "description": "Unique stock keeping unit identifier." },
+        "category": { "type": "string", "description": "Broad category, e.g., Pendant, Chandelier, Track." },
+        "brand": { "type": "string", "description": "The manufacturer brand." },
+        "quantity": { "type": "integer", "description": "Current quantity in stock." },
+        "min_threshold": { "type": "integer", "description": "Minimum stock quantity before auto-notifying low stock." },
+        "purchase_price": { "type": "number", "description": "Cost to purchase the product." },
+        "selling_price": { "type": "number", "description": "Price the product is sold for." },
+        "supplier_id": { "type": "string", "description": "Associated supplier's unique ID." },
+        "image_url": { "type": "string", "description": "CDN image URL stored in storage." },
+        "notes": { "type": "string", "description": "Notes or general descriptions." },
+        "last_movement_at": { "type": "string", "format": "date-time", "description": "Timestamp of last stock alteration." },
+        "created_at": { "type": "string", "format": "date-time", "description": "Timestamp when product was added." },
+        "updated_at": { "type": "string", "format": "date-time", "description": "Timestamp when product details were altered." }
+      },
+      "required": ["id", "product_name", "sku", "category", "brand", "quantity", "min_threshold", "purchase_price", "selling_price", "created_at", "updated_at"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Details about Spica Lighting's product distributors.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the supplier." },
+        "supplier_name": { "type": "string", "description": "Name of the supplier company." },
+        "phone": { "type": "string", "description": "Contact phone number." },
+        "email": { "type": "string", "description": "Contact email address." },
+        "address": { "type": "string", "description": "Physical address." },
+        "notes": { "type": "string", "description": "General distributor details." },
+        "last_delivery_at": { "type": "string", "format": "date-time", "description": "Timestamp of last delivery from this supplier." },
+        "created_at": { "type": "string", "format": "date-time", "description": "Timestamp when supplier was added." }
+      },
+      "required": ["id", "supplier_name", "created_at"]
+    },
+    "StockMovement": {
+      "title": "StockMovement",
+      "description": "Log entry tracking single stock levels changes.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique movement log identifier." },
+        "product_id": { "type": "string", "description": "Associated product ID." },
+        "product_name": { "type": "string", "description": "Name of product at time of movement." },
+        "sku": { "type": "string", "description": "SKU of product at time of movement." },
+        "user_id": { "type": "string", "description": "Identifier of the actor user." },
+        "user_name": { "type": "string", "description": "Name of the actor user." },
+        "user_role": { "type": "string", "description": "Role of the actor user." },
+        "movement_type": { "type": "string", "enum": ["add", "remove", "correction", "import"], "description": "Type of update." },
+        "quantity": { "type": "integer", "description": "Amount changed (positive for add, negative for remove)." },
+        "previous_quantity": { "type": "integer", "description": "Product quantity right before update." },
+        "new_quantity": { "type": "integer", "description": "Product quantity immediately after update." },
+        "reason": { "type": "string", "description": "Reason notes selected or typed." },
+        "created_at": { "type": "string", "format": "date-time", "description": "Timestamp of action." }
+      },
+      "required": ["id", "product_id", "product_name", "sku", "user_id", "user_name", "movement_type", "quantity", "previous_quantity", "new_quantity", "reason", "created_at"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Alert notification regarding product state.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique notification identifier." },
+        "user_id": { "type": "string", "description": "Optional user ID to scope low stock visibility (or left empty for broadcast)." },
+        "type": { "type": "string", "enum": ["low_stock", "dead_stock", "out_of_stock"], "description": "Type of warning generated." },
+        "product_id": { "type": "string", "description": "Referenced product ID." },
+        "product_name": { "type": "string", "description": "Name of referenced product." },
+        "message": { "type": "string", "description": "Display message description." },
+        "is_read": { "type": "boolean", "description": "Status of the read indicator." },
+        "created_at": { "type": "string", "format": "date-time", "description": "Incident timestamp." }
+      },
+      "required": ["id", "type", "product_id", "product_name", "message", "is_read", "created_at"]
+    },
+    "Settings": {
+      "title": "Settings",
+      "description": "User specific app configurations.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "UID of the owner user." },
+        "user_id": { "type": "string", "description": "UID of the owner user." },
+        "currency": { "type": "string", "description": "Currency config, default INR." },
+        "timezone": { "type": "string", "description": "Timezone setting, default Asia/Kolkata." },
+        "theme": { "type": "string", "enum": ["dark", "light"], "description": "Theme selector." }
+      },
+      "required": ["id", "user_id", "currency", "timezone", "theme"]
+    },
+    "ProjectQuotation": {
+      "title": "ProjectQuotation",
+      "description": "Quotation details for a client design project.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier of the project quotation." },
+        "quote_number": { "type": "string", "description": "Auto-incrementing custom quote number, e.g. QT-2026-001." },
+        "project_name": { "type": "string", "description": "Name of the construction or interior design project." },
+        "customer_name": { "type": "string", "description": "Main recipient customer name." },
+        "customer_phone": { "type": "string", "description": "Customer contact cellular digits." },
+        "customer_email": { "type": "string", "description": "Customer notification email address." },
+        "site_address": { "type": "string", "description": "Address of the physical installation site." },
+        "project_location": { "type": "string", "description": "City or state location classification." },
+        "brand_selection": { "type": "string", "enum": ["Wipro", "Philips", "Havells", "Crompton", "Other"], "description": "Major brand preference." },
+        "quotation_date": { "type": "string", "description": "Date recorded for the price quote formulation." },
+        "validity_period": { "type": "integer", "description": "Validation duration span in days." },
+        "notes": { "type": "string", "description": "External client-facing structural comments." },
+        "status": { "type": "string", "enum": ["Draft", "Sent", "Approved", "Rejected", "Expired"], "description": "Current status phase of the deal." },
+        "areas": { "type": "array", "description": "A structural mapping lists of named sectors containing quotation items." },
+        "total_purchase_price": { "type": "number", "description": "Aggregate cost value of selected stock components." },
+        "total_selling_price": { "type": "number", "description": "Aggregate standard listing price value." },
+        "subtotal": { "type": "number", "description": "Price value after overrides and discounts, before tax." },
+        "gst_amount": { "type": "number", "description": "Computed goods states taxation value." },
+        "grand_total": { "type": "number", "description": "Aggregate final pricing figure for the customer." },
+        "created_by_id": { "type": "string", "description": "Identity key of creating staff." },
+        "created_by_name": { "type": "string", "description": "User display name who logged entry." },
+        "created_at": { "type": "string", "format": "date-time", "description": "Timestamp of quotation documentation creation." },
+        "updated_at": { "type": "string", "format": "date-time", "description": "Timestamp of quotation modification." },
+        "history": { "type": "array", "description": "Comprehensive modification timeline trail." }
+      },
+      "required": ["id", "quote_number", "project_name", "customer_name", "status", "areas", "subtotal", "grand_total", "created_by_id", "created_at", "updated_at"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "User accounts with system privileges and metadata."
+    },
+    "products/{productId}": {
+      "schema": "Product",
+      "description": "Inventory product details and metrics."
+    },
+    "suppliers/{supplierId}": {
+      "schema": "Supplier",
+      "description": "Registered partners distributing supply to Spica Lighting."
+    },
+    "stock_movements/{movementId}": {
+      "schema": "StockMovement",
+      "description": "Complete logging trail of all products changes."
+    },
+    "notifications/{notificationId}": {
+      "schema": "Notification",
+      "description": "Automatic trigger alerts for stock management."
+    },
+    "settings/{userId}": {
+      "schema": "Settings",
+      "description": "Personal display style and localisation."
+    },
+    "project_quotations/{quotationId}": {
+      "schema": "ProjectQuotation",
+      "description": "Customizable commercial quotations logged for client projects."
+    }
+  }
+}

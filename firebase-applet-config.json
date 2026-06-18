@@ -1,0 +1,9 @@
+{
+  "projectId": "spicaos",
+  "appId": "1:861492290903:web:b479ec6d9772af77320a12",
+  "apiKey": "AIzaSyBoUJuBgBsKkcron9D-c7qiTDptsTtvvnY",
+  "authDomain": "spicaos.firebaseapp.com",
+  "firestoreDatabaseId": "(default)",
+  "storageBucket": "spicaos.firebasestorage.app",
+  "messagingSenderId": "861492290903"
+}

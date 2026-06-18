@@ -1,0 +1,6 @@
+{
+  "name": "Spica Lighting Inventory OS",
+  "description": "A production-ready, cloud-based inventory management system for Spica Lighting with real-time tracking, PWA support, and secure role-based access.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,197 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared global helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && (request.auth.token.email_verified == true || request.auth.token.firebase.sign_in_provider == 'google.com');
+    }
+
+    // Dynamic Role Resolution using Firestore Document Check
+    // Bootstrapped User: harindranath2005@gmail.com is hardcoded into rules as an Admin
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'harindranath2005@gmail.com' ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin')
+      );
+    }
+
+    function isStaff() {
+      return isSignedIn() && (
+        request.auth.token.email == 'harindranath2005@gmail.com' ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && (
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'staff' ||
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+        ))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // VALIDATION BLUEPRINTS
+    
+    function isValidUser(data) {
+      return data.keys().hasAll(['id', 'name', 'email', 'role', 'created_at'])
+        && data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 200
+        && data.email is string && data.email.size() <= 200
+        && data.role in ['admin', 'staff'];
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll(['id', 'product_name', 'sku', 'category', 'brand', 'quantity', 'min_threshold', 'purchase_price', 'selling_price', 'created_at', 'updated_at'])
+        && data.id is string && data.id.size() <= 128
+        && data.product_name is string && data.product_name.size() <= 200 && data.product_name.size() > 0
+        && data.sku is string && data.sku.size() <= 100 && data.sku.size() > 0
+        && data.category is string && data.category.size() <= 100
+        && data.brand is string && data.brand.size() <= 100
+        && data.quantity is int && data.quantity >= 0
+        && data.min_threshold is int && data.min_threshold >= 1
+        && (data.purchase_price is number || data.purchase_price is int) && data.purchase_price >= 0
+        && (data.selling_price is number || data.selling_price is int) && data.selling_price >= 0;
+    }
+
+    function isValidSupplier(data) {
+      return data.keys().hasAll(['id', 'supplier_name', 'created_at'])
+        && data.id is string && data.id.size() <= 128
+        && data.supplier_name is string && data.supplier_name.size() <= 200 && data.supplier_name.size() > 0;
+    }
+
+    function isValidStockMovement(data) {
+      return data.keys().hasAll(['id', 'product_id', 'product_name', 'sku', 'user_id', 'user_name', 'movement_type', 'quantity', 'previous_quantity', 'new_quantity', 'reason', 'created_at'])
+        && data.id is string && data.id.size() <= 128
+        && data.product_id is string && data.product_id.size() <= 128
+        && data.product_name is string && data.product_name.size() <= 200
+        && data.sku is string && data.sku.size() <= 100
+        && data.user_id is string && data.user_id.size() <= 128
+        && data.user_name is string && data.user_name.size() <= 200
+        && data.movement_type in ['add', 'remove', 'correction', 'import']
+        && data.quantity is int
+        && data.previous_quantity is int && data.previous_quantity >= 0
+        && data.new_quantity is int && data.new_quantity >= 0
+        && data.reason is string && data.reason.size() <= 1000;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['id', 'type', 'product_id', 'product_name', 'message', 'is_read', 'created_at'])
+        && data.id is string && data.id.size() <= 128
+        && data.type in ['low_stock', 'dead_stock', 'out_of_stock']
+        && data.product_id is string && data.product_id.size() <= 128
+        && data.product_name is string && data.product_name.size() <= 200
+        && data.message is string && data.message.size() <= 1000
+        && data.is_read is bool;
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll(['id', 'user_id', 'currency', 'timezone', 'theme'])
+        && data.id is string && data.id.size() <= 128
+        && data.user_id is string && data.user_id.size() <= 128
+        && data.currency is string && data.currency.size() <= 10
+        && data.timezone is string && data.timezone.size() <= 100
+        && data.theme in ['dark', 'light'];
+    }
+
+    function isValidProjectQuotation(data) {
+      return data.keys().hasAll(['id', 'quote_number', 'project_name', 'customer_name', 'status', 'areas', 'subtotal', 'grand_total', 'created_by_id', 'created_at', 'updated_at'])
+        && data.id is string && data.id.size() <= 128
+        && data.quote_number is string && data.quote_number.size() <= 32
+        && data.project_name is string && data.project_name.size() <= 300
+        && data.customer_name is string && data.customer_name.size() <= 200
+        && data.status in ['Draft', 'Sent', 'Approved', 'Rejected', 'Expired']
+        && (data.subtotal is number || data.subtotal is int)
+        && (data.grand_total is number || data.grand_total is int)
+        && data.created_by_id is string && data.created_by_id.size() <= 128;
+    }
+
+    // MATCH BLOCKS FOR CUSTOM COLLECTIONS
+    
+    // 1. Users Collection
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(userId) && userId == request.auth.uid && isValidUser(incoming()) && (
+        incoming().role == 'staff' || request.auth.token.email == 'harindranath2005@gmail.com' || isAdmin()
+      );
+      allow update: if isSignedIn() && isValidId(userId) && isValidUser(incoming()) && (
+        isAdmin() || (userId == request.auth.uid && incoming().role == existing().role)
+      );
+      allow delete: if isAdmin();
+    }
+
+    // 2. Products Collection
+    match /products/{productId} {
+      allow read: if isStaff();
+      allow create: if isAdmin() && isValidId(productId) && isValidProduct(incoming());
+      allow update: if isStaff() && isValidId(productId) && isValidProduct(incoming()) && (
+        isAdmin() || (
+          // Staff can ONLY alter stock tracking items (quantity, last_movement_at, updated_at, image_url)
+          incoming().product_name == existing().product_name &&
+          incoming().sku == existing().sku &&
+          incoming().brand == existing().brand &&
+          incoming().category == existing().category &&
+          incoming().purchase_price == existing().purchase_price &&
+          incoming().selling_price == existing().selling_price &&
+          incoming().min_threshold == existing().min_threshold &&
+          (incoming().supplier_id == existing().supplier_id || !existing().keys().hasAny(['supplier_id']))
+        )
+      );
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    // 3. Suppliers Collection
+    match /suppliers/{supplierId} {
+      allow read: if isStaff();
+      allow create, update: if isAdmin() && isValidId(supplierId) && isValidSupplier(incoming());
+      allow delete: if isAdmin() && isValidId(supplierId);
+    }
+
+    // 4. Stock Movements Collection
+    match /stock_movements/{movementId} {
+      allow read: if isStaff();
+      // Allow creation of movements by authorized staff who write correct data
+      allow create: if isStaff() && isValidId(movementId) && isValidStockMovement(incoming());
+      allow update, delete: if isAdmin() && isValidId(movementId);
+    }
+
+    // 5. Notifications Collection
+    match /notifications/{notificationId} {
+      allow read: if isStaff();
+      allow create: if isStaff() && isValidId(notificationId) && isValidNotification(incoming());
+      allow update: if isStaff() && isValidId(notificationId) && isValidNotification(incoming()) && incoming().diff(existing()).affectedKeys().hasOnly(['is_read', 'updated_at']);
+      allow delete: if isAdmin() && isValidId(notificationId);
+    }
+
+    // 6. Settings Collection
+    match /settings/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow create, update: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin()) && isValidSettings(incoming());
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // 7. Project Quotations Collection
+    match /project_quotations/{quotationId} {
+      allow read: if isStaff();
+      allow create, update: if isStaff() && isValidId(quotationId) && isValidProjectQuotation(incoming());
+      allow delete: if isAdmin() && isValidId(quotationId);
+    }
+  }
+}
