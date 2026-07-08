@@ -1,20 +1,90 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# 📦 Spica Inventory OS
 
-# Run and deploy your AI Studio app
+Modern cloud-based inventory management system built for Spica Lighting.
 
-This contains everything you need to run your app locally.
+---
 
-View your app in AI Studio: https://ai.studio/apps/4b2c4498-0940-4cc7-860d-f13dd7bf1897
+## About
 
-## Run Locally
+Spica Inventory OS is a centralized inventory management platform designed to simplify stock management, product catalogs, quotations, and inventory tracking for Spica Lighting.
 
-**Prerequisites:**  Node.js
+It replaces manual inventory records with a secure, fast, and easy-to-use web application.
 
+---
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Features
+
+- 📦 Product Catalog Management
+- 📊 Live Stock Tracking
+- ➕ Stock In / Stock Out
+- 🔍 Product Search & Filters
+- 🏷 SKU Management
+- 📄 Quotation Generation
+- 📁 JSON Product Import
+- 📈 Inventory Dashboard
+- ☁ Cloud-Based Access
+- 🔐 Secure Authentication
+
+---
+
+## Tech Stack
+
+- React
+- TypeScript
+- Tailwind CSS
+- Vite
+- Express.js
+- Firebase / Firestore
+- Google AI Studio
+
+---
+
+## Project Structure
+
+```
+src/
+public/
+server/
+components/
+pages/
+services/
+```
+
+---
+
+## Installation
+
+```bash
+npm install
+npm run dev
+```
+
+---
+
+## Future Roadmap
+
+- Barcode Scanner
+- QR Code Support
+- Billing Module
+- Purchase Orders
+- Sales Orders
+- Supplier Management
+- Customer Management
+- Analytics Dashboard
+- Multi-user Roles
+- Backup & Restore
+
+---
+
+## Author
+
+**Harindranath K.S.**
+
+Business Development & Digital Operations  
+Spica Lighting
+
+---
+
+## License
+
+MIT License
